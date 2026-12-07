@@ -1,0 +1,6 @@
+{
+  "name": "Brand Otentik Portal",
+  "description": "Portal member privat untuk pelanggan produk digital Brand Otentik — akses terpusat ke Authentic Brand Finder, LUBRUM AI, AI Video Editor, dan panduan belajar langkah demi langkah.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,318 @@
+{
+  "entities": {
+    "PortalSettings": {
+      "title": "PortalSettings",
+      "description": "Global configuration for the Brand Otentik Portal.",
+      "type": "object",
+      "properties": {
+        "portalName": {
+          "type": "string",
+          "description": "Display name of the portal.",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "portalDescription": {
+          "type": "string",
+          "description": "Short explanation shown on public and member views.",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "memberAccessEnabled": {
+          "type": "boolean",
+          "description": "Whether member access via shared code is currently enabled."
+        },
+        "hasAccessCode": {
+          "type": "boolean",
+          "description": "Indicates whether a server-side access code hash is configured."
+        },
+        "accessCodeVersion": {
+          "type": "number",
+          "description": "Monotonic version incremented when access code changes to invalidate active member sessions."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the administrator who last updated settings.",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "portalName",
+        "portalDescription",
+        "memberAccessEnabled",
+        "hasAccessCode",
+        "accessCodeVersion",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "PortalTool": {
+      "title": "PortalTool",
+      "description": "External tool card configuration for Brand Otentik members.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name of the external tool.",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "description": "Short guide and purpose of the tool.",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "externalUrl": {
+          "type": "string",
+          "description": "External URL or 'URL BELUM DIISI' placeholder.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "iconKey": {
+          "type": "string",
+          "description": "Icon identifier rendered in UI.",
+          "enum": ["compass", "sparkles", "video", "layers", "wand", "globe"],
+          "maxLength": 32
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether this tool is visible to members."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display order index."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the administrator who last updated this tool.",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "externalUrl",
+        "iconKey",
+        "isActive",
+        "order",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "LearningGuide": {
+      "title": "LearningGuide",
+      "description": "Ordered learning step in the Brand Otentik curriculum.",
+      "type": "object",
+      "properties": {
+        "stepNumber": {
+          "type": "number",
+          "description": "Logical step number in the curriculum."
+        },
+        "title": {
+          "type": "string",
+          "description": "Title of the learning guide step.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "description": "Detailed instructions or placeholder guidance.",
+          "minLength": 0,
+          "maxLength": 2000
+        },
+        "videoUrl": {
+          "type": "string",
+          "description": "Optional external video tutorial URL.",
+          "maxLength": 500
+        },
+        "materialUrl": {
+          "type": "string",
+          "description": "Optional supporting material URL.",
+          "maxLength": 500
+        },
+        "isPlaceholder": {
+          "type": "boolean",
+          "description": "Whether this step is still placeholder content to be completed."
+        },
+        "isPublished": {
+          "type": "boolean",
+          "description": "Whether this guide step is visible to members."
+        },
+        "order": {
+          "type": "number",
+          "description": "Display order index."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the administrator who last updated this guide.",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "stepNumber",
+        "title",
+        "description",
+        "videoUrl",
+        "materialUrl",
+        "isPlaceholder",
+        "isPublished",
+        "order",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "SupportSettings": {
+      "title": "SupportSettings",
+      "description": "Editable support and WhatsApp contact settings.",
+      "type": "object",
+      "properties": {
+        "whatsappUrl": {
+          "type": "string",
+          "description": "Editable WhatsApp URL or empty string when not configured.",
+          "maxLength": 500
+        },
+        "whatsappDisplay": {
+          "type": "string",
+          "description": "Human-readable WhatsApp label or number.",
+          "maxLength": 80
+        },
+        "supportTitle": {
+          "type": "string",
+          "description": "Heading on the help page.",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "supportMessage": {
+          "type": "string",
+          "description": "Friendly support message for members.",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "instructionSteps": {
+          "type": "string",
+          "description": "Support instructions before contacting admin.",
+          "minLength": 0,
+          "maxLength": 1500
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        },
+        "updatedBy": {
+          "type": "string",
+          "description": "UID of the administrator who last updated support settings.",
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "whatsappUrl",
+        "whatsappDisplay",
+        "supportTitle",
+        "supportMessage",
+        "instructionSteps",
+        "updatedAt",
+        "updatedBy"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Explicitly authorized administrator record keyed by lowercase verified email.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Authorized Google email address.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Administrator display label.",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin"],
+          "description": "Administrative role."
+        },
+        "isActive": {
+          "type": "boolean",
+          "description": "Whether this administrator currently has access."
+        },
+        "addedBy": {
+          "type": "string",
+          "description": "UID of the administrator who added this record.",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated."
+        }
+      },
+      "required": [
+        "email",
+        "displayName",
+        "role",
+        "isActive",
+        "addedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/portal_settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/PortalSettings"
+      },
+      "description": "Global portal configuration documents (main)."
+    },
+    "/tools/{toolId}": {
+      "schema": {
+        "$ref": "#/entities/PortalTool"
+      },
+      "description": "External Brand Otentik tools managed by administrators."
+    },
+    "/guides/{guideId}": {
+      "schema": {
+        "$ref": "#/entities/LearningGuide"
+      },
+      "description": "Ordered learning guide steps managed by administrators."
+    },
+    "/support_settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/SupportSettings"
+      },
+      "description": "Support contact and instructions documents (main)."
+    },
+    "/admin_users/{adminEmail}": {
+      "schema": {
+        "$ref": "#/entities/AdminUser"
+      },
+      "description": "Authorized administrator registry keyed by lowercase email."
+    }
+  }
+}

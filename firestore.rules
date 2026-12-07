@@ -1,0 +1,319 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidEmailId(id) {
+      return id is string && id.size() >= 3 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\\.[a-zA-Z0-9-.]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn()
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser()
+        && request.auth.token.email == 'mzubairalvatar29@gmail.com';
+    }
+
+    function isListedAdmin() {
+      return isVerifiedUser()
+        && exists(/databases/$(database)/documents/admin_users/$(request.auth.token.email))
+        && get(/databases/$(database)/documents/admin_users/$(request.auth.token.email)).data.isActive == true;
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || isListedAdmin();
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidPortalSettings(data) {
+      return data.keys().hasAll([
+          'portalName',
+          'portalDescription',
+          'memberAccessEnabled',
+          'hasAccessCode',
+          'accessCodeVersion',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'portalName',
+          'portalDescription',
+          'memberAccessEnabled',
+          'hasAccessCode',
+          'accessCodeVersion',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.portalName is string && data.portalName.size() >= 2 && data.portalName.size() <= 120
+        && data.portalDescription is string && data.portalDescription.size() <= 600
+        && data.memberAccessEnabled is bool
+        && data.hasAccessCode is bool
+        && data.accessCodeVersion is number && data.accessCodeVersion >= 1 && data.accessCodeVersion <= 1000000
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidTool(data) {
+      return data.keys().hasAll([
+          'name',
+          'description',
+          'externalUrl',
+          'iconKey',
+          'isActive',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'name',
+          'description',
+          'externalUrl',
+          'iconKey',
+          'isActive',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.description is string && data.description.size() <= 1000
+        && data.externalUrl is string && data.externalUrl.size() >= 1 && data.externalUrl.size() <= 500
+        && data.iconKey is string && data.iconKey.size() <= 32
+        && data.iconKey in ['compass', 'sparkles', 'video', 'layers', 'wand', 'globe']
+        && data.isActive is bool
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidGuide(data) {
+      return data.keys().hasAll([
+          'stepNumber',
+          'title',
+          'description',
+          'videoUrl',
+          'materialUrl',
+          'isPlaceholder',
+          'isPublished',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'stepNumber',
+          'title',
+          'description',
+          'videoUrl',
+          'materialUrl',
+          'isPlaceholder',
+          'isPublished',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.stepNumber is number && data.stepNumber >= 1 && data.stepNumber <= 100
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.description is string && data.description.size() <= 2000
+        && data.videoUrl is string && data.videoUrl.size() <= 500
+        && data.materialUrl is string && data.materialUrl.size() <= 500
+        && data.isPlaceholder is bool
+        && data.isPublished is bool
+        && data.order is number && data.order >= 0 && data.order <= 1000
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidSupportSettings(data) {
+      return data.keys().hasAll([
+          'whatsappUrl',
+          'whatsappDisplay',
+          'supportTitle',
+          'supportMessage',
+          'instructionSteps',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.keys().hasOnly([
+          'whatsappUrl',
+          'whatsappDisplay',
+          'supportTitle',
+          'supportMessage',
+          'instructionSteps',
+          'updatedAt',
+          'updatedBy'
+        ])
+        && data.whatsappUrl is string && data.whatsappUrl.size() <= 500
+        && data.whatsappDisplay is string && data.whatsappDisplay.size() <= 80
+        && data.supportTitle is string && data.supportTitle.size() >= 1 && data.supportTitle.size() <= 160
+        && data.supportMessage is string && data.supportMessage.size() <= 1500
+        && data.instructionSteps is string && data.instructionSteps.size() <= 1500
+        && data.updatedAt is timestamp && data.updatedAt == request.time
+        && data.updatedBy is string && data.updatedBy.size() <= 128 && data.updatedBy == request.auth.uid;
+    }
+
+    function isValidAdminUser(data, adminEmail) {
+      return data.keys().hasAll([
+          'email',
+          'displayName',
+          'role',
+          'isActive',
+          'addedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email',
+          'displayName',
+          'role',
+          'isActive',
+          'addedBy',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.email is string && data.email.size() <= 128 && data.email == adminEmail
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.role is string && data.role.size() <= 20 && data.role in ['super_admin', 'admin']
+        && data.isActive is bool
+        && data.addedBy is string && data.addedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp && data.updatedAt == request.time;
+    }
+
+    // --- Collection Rules ---
+    match /portal_settings/{settingId} {
+      allow get: if isValidId(settingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && isValidPortalSettings(incoming());
+      allow update: if isValidId(settingId)
+        && isValidPortalSettings(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'portalName',
+          'portalDescription',
+          'memberAccessEnabled',
+          'hasAccessCode',
+          'accessCodeVersion',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /tools/{toolId} {
+      allow get: if isValidId(toolId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(toolId)
+        && isAdmin()
+        && isValidTool(incoming());
+      allow update: if isValidId(toolId)
+        && isValidTool(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name',
+          'description',
+          'externalUrl',
+          'iconKey',
+          'isActive',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if isValidId(toolId) && isAdmin();
+    }
+
+    match /guides/{guideId} {
+      allow get: if isValidId(guideId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(guideId)
+        && isAdmin()
+        && isValidGuide(incoming());
+      allow update: if isValidId(guideId)
+        && isValidGuide(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'stepNumber',
+          'title',
+          'description',
+          'videoUrl',
+          'materialUrl',
+          'isPlaceholder',
+          'isPublished',
+          'order',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if isValidId(guideId) && isAdmin();
+    }
+
+    match /support_settings/{settingId} {
+      allow get: if isValidId(settingId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(settingId)
+        && isAdmin()
+        && isValidSupportSettings(incoming());
+      allow update: if isValidId(settingId)
+        && isValidSupportSettings(incoming())
+        && isAdmin()
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'whatsappUrl',
+          'whatsappDisplay',
+          'supportTitle',
+          'supportMessage',
+          'instructionSteps',
+          'updatedAt',
+          'updatedBy'
+        ]);
+      allow delete: if isValidId(settingId) && isAdmin();
+    }
+
+    match /admin_users/{adminEmail} {
+      allow get: if isValidEmailId(adminEmail)
+        && (isAdmin() || (isVerifiedUser() && request.auth.token.email == adminEmail));
+      allow list: if isAdmin();
+      allow create: if isValidEmailId(adminEmail)
+        && isAdmin()
+        && isValidAdminUser(incoming(), adminEmail)
+        && incoming().addedBy == request.auth.uid
+        && incoming().createdAt == request.time;
+      allow update: if isValidEmailId(adminEmail)
+        && isValidAdminUser(incoming(), adminEmail)
+        && isAdmin()
+        && incoming().createdAt == existing().createdAt
+        && incoming().addedBy == existing().addedBy
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'role',
+          'isActive',
+          'updatedAt'
+        ]);
+      allow delete: if isValidEmailId(adminEmail)
+        && isAdmin()
+        && adminEmail != 'mzubairalvatar29@gmail.com';
+    }
+  }
+}
